@@ -59,7 +59,9 @@ public class ClassificationDao {
 
     public void insertConfigs() throws IOException {
         Properties props = new Properties();
-        props.load(new FileInputStream("src/main/resources/config.properties"));
+        try (java.io.InputStream in = new org.springframework.core.io.ClassPathResource("config.properties").getInputStream()) {
+            props.load(in);
+        }
 
         Map<String, List<String>> topCategories = new HashMap<>();
         Map<String, List<String>> subcategoryTags = new HashMap<>();

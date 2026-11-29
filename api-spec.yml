@@ -55,16 +55,8 @@ paths:
           description: Unauthorized (Token missing or expired)
   /bankDetails:
     get:
-      summary: Get all bank accounts for a user
-      description: Returns a list of all bank accounts associated with a specific userId.
-      parameters:
-        - name: userId
-          in: query
-          required: true
-          description: The ID of the user whose accounts you want to retrieve.
-          schema:
-            type: string
-          example: "user_98765"
+      summary: Get all bank accounts of the signed-in user
+      description: Returns the bank accounts of the user the token belongs to.
       responses:
         '200':
           description: A list of bank accounts
@@ -74,8 +66,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/BankDetailResponse'
-        '400':
-          description: Missing userId parameter
     post:
       summary: Create a new bank entry
       requestBody:
@@ -88,7 +78,7 @@ paths:
         '201':
           description: Bank detail created successfully
 
-  /bank-details/{id}:
+  /bankDetails/{id}:
     parameters:
       - name: id
         in: path

@@ -24,7 +24,7 @@ public class ExpensesServiceTest {
     @InjectMocks
     private ExpensesService expensesService;
 
-    @InjectMocks
+    @Mock
     private ExpensesUtility expensesUtility;
 
     @Test
@@ -45,6 +45,7 @@ public class ExpensesServiceTest {
         dto2.setDebitAmount(50.0);
         dto2.setExpenseMonth("January");
 
+        when(expensesUtility.getUserName()).thenReturn(userId);
         when(statementService.getStatement(userId, from, to)).thenReturn(List.of(dto1, dto2));
 
         // We expect success now

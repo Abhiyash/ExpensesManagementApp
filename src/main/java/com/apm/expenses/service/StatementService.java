@@ -28,6 +28,9 @@ public class StatementService {
     private FileService fileService;
 
     @Autowired
+    private StatementParser statementParser;
+
+    @Autowired
     private ClassificationService classificationService;
 
     @Autowired
@@ -36,7 +39,7 @@ public class StatementService {
     @Autowired
     private ClassificationDao classificationDao;
 
-    public String updateStatement(String bankAccountNumber) throws IOException {
+    public String updateStatement(String bankAccountNumber, String bankName) throws IOException {
         String userId = expensesUtility.getUserName();
         final String filesPath = Constants.APP_FILES_PATH + "/" + userId + "/" + Constants.INPUT_FILE;
         List<String> fileNamesList = fileService.getFiles(filesPath);
@@ -45,7 +48,7 @@ public class StatementService {
             expensesUtility.genrateUUID(fileName);
             System.out.println("Working on " + completeFilePath);
             if (fileName.contains("txt")){
-                List<BankStatementDetails> bankStatementDetailsList = fileService.parseInputFilesTxt(completeFilePath);
+                List<BankStatementDetails> bankStatementDetailsList = statementParser.parse(completeFilePath, bankName);
                 if (!ObjectUtils.isEmpty(bankStatementDetailsList)){
                     classificationService.classify(bankStatementDetailsList);
                 }
@@ -106,13 +109,12 @@ public class StatementService {
         return statementDetailsDao.getStatements(query);
     }
 
-    public String getAndExportStatement(LocalDate from, LocalDate to) throws IOException {
+    public java.nio.file.Path getAndExportStatement(LocalDate from, LocalDate to) throws IOException {
         String userId = expensesUtility.getUserName();
         System.out.println("UserId :: " + userId);
         List<BankStatementDetailsDto> bankStatementDetailsDtoList = getStatement(userId,from,to);
         System.out.println("bankStatementDetailsDtoList :: " +bankStatementDetailsDtoList);
-        fileService.exportData(bankStatementDetailsDtoList,userId);
-        return "SUCCESS";
+        return fileService.exportData(bankStatementDetailsDtoList,userId);
     }
 
     public String insertConfigs(){

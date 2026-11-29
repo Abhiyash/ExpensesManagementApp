@@ -20,6 +20,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable) // disable CSRF for stateless APIs
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/**").permitAll()
                 .anyRequest().authenticated()) // require authentication for all other endpoints
@@ -27,5 +28,18 @@ public class SecurityConfig {
                 .addFilterBefore(tokenValidationFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class); // add our custom token validation filter before the default authentication filter
 
         return http.build();
+    }
+
+    /** Lets the Angular dev server (http://localhost:4200) call the API. */
+    @Bean
+    public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
+        org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
+        config.setAllowedOrigins(java.util.List.of("http://localhost:4200"));
+        config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(java.util.List.of("*"));
+        config.setExposedHeaders(java.util.List.of("Content-Disposition"));
+        org.springframework.web.cors.UrlBasedCorsConfigurationSource source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

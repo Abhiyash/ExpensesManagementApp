@@ -23,10 +23,10 @@ public class BankDetailsService {
         return bankDetails;
     }
 
-    public BankDetails getBankDetailsByUserId(String userId){
+    public java.util.List<BankDetails> getBankDetailsByUserId(String userId){
         Query query = new Query();
         query.addCriteria(Criteria.where("userId").is(userId));
-        return mongoTemplate.findOne(query, BankDetails.class);
+        return mongoTemplate.find(query, BankDetails.class);
     }
 
     public BankDetails getBankDetailsById(String id){
