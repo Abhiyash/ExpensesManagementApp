@@ -47,7 +47,8 @@ public class StatementService {
             String completeFilePath = filesPath + "/" + fileName;
             expensesUtility.genrateUUID(fileName);
             System.out.println("Working on " + completeFilePath);
-            if (fileName.contains("txt")){
+            String lowerName = fileName.toLowerCase();
+            if (lowerName.endsWith(".txt") || lowerName.endsWith(".csv")){
                 List<BankStatementDetails> bankStatementDetailsList = statementParser.parse(completeFilePath, bankName);
                 if (!ObjectUtils.isEmpty(bankStatementDetailsList)){
                     classificationService.classify(bankStatementDetailsList);
