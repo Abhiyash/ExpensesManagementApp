@@ -1,0 +1,15 @@
+[
+  {
+    "bankName": "HDFC",
+    "delimiter": ",",
+    "dateFormat": "dd/MM/yy",
+    "columns": {
+      "date": "Date",
+      "description": "Narration",
+      "debit": "Debit Amount",
+      "credit": "Credit Amount",
+      "refNumber": "Chq/Ref Number",
+      "balance": "Closing Balance"
+    }
+  }
+]

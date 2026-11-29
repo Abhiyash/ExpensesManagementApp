@@ -5,7 +5,6 @@ import com.apm.expenses.dao.StatementDetailsDao;
 import com.apm.expenses.dto.BankStatementDetailsDto;
 import com.apm.expenses.dto.TotalDto;
 import com.apm.expenses.utility.ExpensesUtility;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.Document;
 import com.itextpdf.text.Image;
 import com.itextpdf.text.pdf.PdfWriter;
@@ -23,6 +22,8 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.io.FileOutputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -65,22 +66,19 @@ public class ExpensesService {
             for (List<TotalDto> list : totalMap.values()) {
                 totalDtoList.addAll(list);
             }
-            ObjectMapper objectMapper = new ObjectMapper();
-            String jsonString = objectMapper.writeValueAsString(totalDtoList);
-            FileOutputStream fileOutputStream = new FileOutputStream("expenses.json");
-            fileOutputStream.write(jsonString.getBytes());
-            fileOutputStream.close();
-            System.out.println(totalDtoList);
-            System.out.println(totalDtoList);
-            createPdf(totalDtoList, userId, fromDate, toDate);
             return totalDtoList;
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not calculate expenses", e);
         }
-        return null;
     }
 
-    private void createPdf(List<TotalDto> totalDtoList, String userId, LocalDate fromDate, LocalDate toDate) {
+    /** Calculates the totals for the date range and writes the PDF report; returns the PDF file. */
+    public java.nio.file.Path generateReport(LocalDate fromDate, LocalDate toDate) {
+        List<TotalDto> totalDtoList = calculateExpenses(fromDate, toDate);
+        return createPdf(totalDtoList, expensesUtility.getUserName(), fromDate, toDate);
+    }
+
+    private java.nio.file.Path createPdf(List<TotalDto> totalDtoList, String userId, LocalDate fromDate, LocalDate toDate) {
         // TODO
         // 1. Create Category Chart
         JFreeChart chart1 = createChart(totalDtoList, "Category");
@@ -90,21 +88,22 @@ public class ExpensesService {
 
         Document document = new Document();
         try {
-            String path = Constants.APP_FILES_PATH + File.separator + "AbhiSmrutee" + File.separator + "output_files";
+            String path = Constants.APP_FILES_PATH + File.separator + userId + File.separator + "output_files";
             File directory = new File(path);
             if (!directory.exists()) {
                 directory.mkdirs();
             }
-            String fileName = userId + "_" + toDate + "_" + fromDate + "_"
+            String fileName = userId + "_" + (fromDate == null ? "start" : fromDate) + "_" + (toDate == null ? "today" : toDate) + "_"
                     + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".pdf";
-            PdfWriter.getInstance(document, new FileOutputStream(path + File.separator + fileName));
+            File pdfFile = new File(directory, fileName);
+            PdfWriter.getInstance(document, new FileOutputStream(pdfFile));
             document.open();
             addChartToPDF(chart1, document);
             addChartToPDF(chart2, document);
             document.close();
-            System.out.println("PDF Created");
+            return pdfFile.toPath();
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Could not create the PDF report", e);
         }
     }
 

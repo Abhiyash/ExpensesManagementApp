@@ -14,6 +14,7 @@ public class BankDetails {
     private String accountName;
     private String accountNumber;
     private String bankName;
+    @com.fasterxml.jackson.annotation.JsonProperty("IFSC_Code")
     private String IFSC_Code;
     private String createdOn;
     private String updatedOn;

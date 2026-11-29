@@ -18,5 +18,6 @@ public class BankDetailsRequest {
     private String bankName;
 
     @NotBlank(message = "IFSC Code is required")
-    private String ifsCode;
+    @com.fasterxml.jackson.annotation.JsonProperty("IFSC_Code")
+    private String ifscCode;
 }

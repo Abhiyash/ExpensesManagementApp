@@ -19,14 +19,15 @@ public class BankDetailsService {
         //TODO perform validation for bank details request
         BankDetails bankDetails = new BankDetails();
         BeanUtils.copyProperties(bankDetailsRequest, bankDetails);
+        bankDetails.setIFSC_Code(bankDetailsRequest.getIfscCode());
         mongoTemplate.insert(bankDetails);
         return bankDetails;
     }
 
-    public BankDetails getBankDetailsByUserId(String userId){
+    public java.util.List<BankDetails> getBankDetailsByUserId(String userId){
         Query query = new Query();
         query.addCriteria(Criteria.where("userId").is(userId));
-        return mongoTemplate.findOne(query, BankDetails.class);
+        return mongoTemplate.find(query, BankDetails.class);
     }
 
     public BankDetails getBankDetailsById(String id){
@@ -39,6 +40,7 @@ public class BankDetailsService {
             return null;
         }
         BeanUtils.copyProperties(bankDetailsRequest, bankDetails);
+        bankDetails.setIFSC_Code(bankDetailsRequest.getIfscCode());
         bankDetails.setId(id);
         mongoTemplate.save(bankDetails);
         return bankDetails;

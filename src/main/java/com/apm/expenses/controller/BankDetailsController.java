@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.apm.expenses.utility.ExpensesUtility;
+import java.util.List;
 
 @RestController
 @RequestMapping("/bankDetails")
@@ -15,19 +17,23 @@ public class BankDetailsController {
     @Autowired
     private BankDetailsService bankDetailsService;
 
+    @Autowired
+    private ExpensesUtility expensesUtility;
+
     @PostMapping
     public ResponseEntity<BankDetails> addBankDetails(@Valid @RequestBody BankDetailsRequest bankDetailsRequest){
         return ResponseEntity.ok(bankDetailsService.addBankDetails(bankDetailsRequest));
     }
 
+    /** All bank accounts of the signed-in user. */
     @GetMapping
-    public ResponseEntity<BankDetails> getBankDetailsByUserId(@RequestBody String userId){
-        return ResponseEntity.ok(bankDetailsService.getBankDetailsByUserId(userId));
+    public ResponseEntity<List<BankDetails>> getBankDetails(){
+        return ResponseEntity.ok(bankDetailsService.getBankDetailsByUserId(expensesUtility.getUserName()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BankDetails> getBankDetailsById(@RequestBody String id){
-        BankDetails bankDetails = bankDetailsService.getBankDetailsByUserId(id);
+    public ResponseEntity<BankDetails> getBankDetailsById(@PathVariable String id){
+        BankDetails bankDetails = bankDetailsService.getBankDetailsById(id);
         return bankDetails != null ? ResponseEntity.ok(bankDetails) : ResponseEntity.notFound().build();
     }
 

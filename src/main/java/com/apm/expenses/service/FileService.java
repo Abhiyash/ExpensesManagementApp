@@ -26,40 +26,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.apm.expenses.constant.Constants.HEADERS;
 
 @Service
 public class FileService {
 
     @Autowired
     ExpensesUtility expensesUtility;
-
-    public List<BankStatementDetails> parseInputFilesTxt(String fileName) {
-        List<BankStatementDetails> bankStatementDetailsList = new ArrayList<BankStatementDetails>();
-
-        try(Reader reader = new FileReader(fileName);) {
-
-            DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yy", Locale.ENGLISH);
-            CSVFormat csvFormat = CSVFormat.DEFAULT.builder().setDelimiter(',').setHeader(HEADERS).setSkipHeaderRecord(true).build();
-            Iterable<CSVRecord> records = csvFormat.parse(reader);
-
-            for (CSVRecord record : records) {
-                BankStatementDetails bankStatementDetails = new BankStatementDetails();
-                bankStatementDetails.setTransactionDate(LocalDate.parse(record.get(0).trim(),dateTimeFormatter));
-                bankStatementDetails.setDescription(record.get(1).trim());
-                bankStatementDetails.setDebitAmount(Double.parseDouble(record.get(3).trim()));
-                bankStatementDetails.setCreditAmount(Double.parseDouble(record.get(4).trim()));
-                bankStatementDetails.setRefNumber(record.get(5).trim());
-                bankStatementDetails.setClosingBalance(Double.parseDouble(record.get(6).trim()));
-                bankStatementDetails.setSubCategory("");
-                bankStatementDetails.setCategory("");
-                bankStatementDetailsList.add(bankStatementDetails);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        return bankStatementDetailsList;
-    }
 
     public List<BankStatementDetailsDto> parseInputFilesXlsx(String fileName) {
         List<BankStatementDetailsDto> bankStatementDetailsDtoList = new ArrayList<BankStatementDetailsDto>();
@@ -83,8 +55,8 @@ public class FileService {
                 bankStatementDetailsDto.setSubCategory(row.getCell(5) == null ? "UNKNOWN" : row.getCell(5).getStringCellValue());
                 bankStatementDetailsDto.setTag(row.getCell(6) == null ? "UNKNOWN" : row.getCell(6).getStringCellValue());
                 bankStatementDetailsDto.setExpenseMonth(row.getCell(7).getStringCellValue());
-                bankStatementDetailsDto.setDebitAmount(row.getCell(7).getNumericCellValue());
-                bankStatementDetailsDto.setCreditAmount(row.getCell(8).getNumericCellValue());
+                bankStatementDetailsDto.setDebitAmount(row.getCell(8).getNumericCellValue());
+                bankStatementDetailsDto.setCreditAmount(row.getCell(9).getNumericCellValue());
 
                 bankStatementDetailsDtoList.add(bankStatementDetailsDto);
             }
@@ -96,7 +68,7 @@ public class FileService {
         return bankStatementDetailsDtoList;
     }
 
-    public void exportData(List<BankStatementDetailsDto> bankStatementDetailsDtoList, String userId) throws IOException {
+    public Path exportData(List<BankStatementDetailsDto> bankStatementDetailsDtoList, String userId) throws IOException {
 
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Bank Statements");
@@ -151,10 +123,12 @@ public class FileService {
         String directory = Constants.APP_FILES_PATH + "/" + userId + "/" + Constants.OUTPUT_FILE;
         String fileName = userId + "_" + expensesUtility.currentTimeStamp() +".xlsx";
         Path path = Paths.get(directory,fileName);
-        //TODO Add proper exception handling
-        FileOutputStream outputStream = new FileOutputStream(path.toFile());
-        workbook.write(outputStream);
+        Files.createDirectories(path.getParent());
+        try (FileOutputStream outputStream = new FileOutputStream(path.toFile())) {
+            workbook.write(outputStream);
+        }
         workbook.close();
+        return path;
     }
 
     public List<String> getFiles(String directoryPath){
