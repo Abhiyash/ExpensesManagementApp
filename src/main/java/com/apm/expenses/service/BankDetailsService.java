@@ -19,6 +19,7 @@ public class BankDetailsService {
         //TODO perform validation for bank details request
         BankDetails bankDetails = new BankDetails();
         BeanUtils.copyProperties(bankDetailsRequest, bankDetails);
+        bankDetails.setIFSC_Code(bankDetailsRequest.getIfscCode());
         mongoTemplate.insert(bankDetails);
         return bankDetails;
     }
@@ -39,6 +40,7 @@ public class BankDetailsService {
             return null;
         }
         BeanUtils.copyProperties(bankDetailsRequest, bankDetails);
+        bankDetails.setIFSC_Code(bankDetailsRequest.getIfscCode());
         bankDetails.setId(id);
         mongoTemplate.save(bankDetails);
         return bankDetails;
