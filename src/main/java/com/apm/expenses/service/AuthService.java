@@ -9,6 +9,7 @@ import com.apm.expenses.model.User;
 import com.apm.expenses.model.UserTokenDetails;
 import com.apm.expenses.utility.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -63,10 +64,10 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest req){
         User user = userDao.findByUsername(req.getUsername())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
 
         if (!hashPassword(req.getPassword()).equals(user.getPasswordHash())){
-            throw new IllegalArgumentException("Invalid credentials");
+            throw new BadCredentialsException("Invalid credentials");
         }
 
         String token = jwtUtil.generateToken(user.getUsername(), user.getId());
